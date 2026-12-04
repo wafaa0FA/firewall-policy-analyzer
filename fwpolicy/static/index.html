@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewall Policy Analyser</title>
+<style>
+:root { --bg:#f6f7f9; --fg:#1d2330; --muted:#5b6475; --card:#fff; --line:#9aa3b2; --accent:#1f6feb; --crit:#8b1a1a; --high:#b42318; --med:#b45309; --low:#3f6212; --info:#475569; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1420; --fg:#e6e9ef; --muted:#9aa3b2; --card:#171e2e; --line:#4b5568; --accent:#6ea8fe; --crit:#fca5a5; --high:#f97066; --med:#f0b429; --low:#a3e635; --info:#94a3b8; } }
+:root[data-theme="dark"] { --bg:#0f1420; --fg:#e6e9ef; --muted:#9aa3b2; --card:#171e2e; --line:#4b5568; --accent:#6ea8fe; --crit:#fca5a5; --high:#f97066; --med:#f0b429; --low:#a3e635; --info:#94a3b8; }
+body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+header { padding:16px; border-bottom:1px solid var(--line); }
+h1 { font-size:1.25rem; margin:0; } h2 { font-size:1rem; margin:0 0 8px; }
+main { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); gap:16px; padding:16px; }
+@media (max-width:820px) { main { grid-template-columns:1fr; } }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+table { width:100%; border-collapse:collapse; font-size:.85rem; }
+th, td { text-align:left; padding:4px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+button, input, select { font:inherit; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); max-width:100%; }
+button { cursor:pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
+td.nw, th.nw { white-space:nowrap; }
+.tw { overflow-x:auto; max-width:100%; }
+.legend { color:var(--muted); font-size:.85rem; }
+.sev { font-weight:600; text-transform:uppercase; font-size:.75rem; }
+.sev-critical { color:var(--crit); } .sev-high { color:var(--high); } .sev-medium { color:var(--med); } .sev-low { color:var(--low); } .sev-info { color:var(--info); }
+.allow { color:var(--low); font-weight:600; } .deny { color:var(--high); font-weight:600; }
+.counts span { display:inline-block; margin-right:10px; }
+#msg { color:var(--muted); font-size:.85rem; min-height:1.2em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Firewall Policy Analyser <span class="legend" id="pname"></span></h1>
+  <p class="legend">Reads an ordered rule list and reports shadowed, redundant, conflicting and exposed rules. It does not change any firewall.</p>
+</header>
+<main>
+  <div style="display:grid;gap:16px;align-content:start">
+    <section aria-labelledby="f-h">
+      <h2 id="f-h">Findings</h2>
+      <p class="counts legend" id="counts"></p>
+      <div class="tw"><table><thead><tr><th class="nw">ID</th><th class="nw">Severity</th><th>Rules</th><th>What and what to check</th></tr></thead><tbody id="findings"></tbody></table></div>
+    </section>
+    <section aria-labelledby="r-h">
+      <h2 id="r-h">Rules (evaluated top to bottom)</h2>
+      <div class="tw"><table><thead><tr><th>#</th><th>Action</th><th class="nw">Proto</th><th>Source</th><th>Destination</th><th>Port</th><th>Note</th></tr></thead><tbody id="rules"></tbody></table></div>
+    </section>
+  </div>
+  <aside style="display:grid;gap:16px;align-content:start">
+    <section aria-labelledby="io-h">
+      <h2 id="io-h">Load policy</h2>
+      <div class="row"><button id="sample">Load example policy</button></div>
+      <div class="row"><input type="file" id="file" accept="application/json,.json" aria-label="Policy JSON file"><button id="import">Import file</button></div>
+      <div class="row"><a href="/api/export" download>Export policy JSON</a></div>
+    </section>
+    <section aria-labelledby="w-h">
+      <h2 id="w-h">What-if check</h2>
+      <p class="legend">Asks the policy what it would do with one packet. First match wins; no match is an implicit deny.</p>
+      <div class="row">
+        <label for="proto">Proto</label>
+        <select id="proto"><option>tcp</option><option>udp</option><option>icmp</option></select>
+      </div>
+      <div class="row"><label for="src">Source IP</label><input id="src" type="text" value="10.10.5.5" maxlength="45" size="14"></div>
+      <div class="row"><label for="dst">Destination IP</label><input id="dst" type="text" value="10.20.0.10" maxlength="45" size="14"></div>
+      <div class="row"><label for="dport">Port</label><input id="dport" type="number" value="443" min="1" max="65535"><button id="check">Check</button></div>
+      <p id="result" role="status" aria-live="polite"></p>
+    </section>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

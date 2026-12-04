@@ -1,0 +1,18 @@
+{
+  "name": "Synthetic example policy (deliberately imperfect)",
+  "note": "All addresses are RFC 1918 or documentation-style lab values. Several rules are wrong on purpose so the analyser has findings to show.",
+  "rules": [
+    {"id": "R01", "action": "allow", "proto": "tcp", "src": "10.10.0.0/16", "dst": "10.20.0.10/32", "dport": "443", "comment": "Staff to intranet web"},
+    {"id": "R02", "action": "allow", "proto": "tcp", "src": "10.10.0.0/16", "dst": "10.20.0.10/32", "dport": "443", "comment": "Copy of R01 added during a migration"},
+    {"id": "R03", "action": "deny", "proto": "tcp", "src": "any", "dst": "10.20.0.10/32", "dport": "443", "comment": "Block everyone else"},
+    {"id": "R04", "action": "allow", "proto": "tcp", "src": "any", "dst": "10.20.0.25/32", "dport": "25", "comment": "Inbound mail relay"},
+    {"id": "R05", "action": "allow", "proto": "tcp", "src": "any", "dst": "10.20.30.5/32", "dport": "3389", "comment": "RDP to the help-desk jump host, opened for a vendor"},
+    {"id": "R06", "action": "allow", "proto": "any", "src": "10.20.0.0/24", "dst": "10.20.20.0/24", "comment": "Management subnet to server subnet"},
+    {"id": "R07", "action": "deny", "proto": "tcp", "src": "10.10.0.0/16", "dst": "10.20.20.0/24", "dport": "445", "comment": "Block SMB from staff"},
+    {"id": "R08", "action": "allow", "proto": "tcp", "src": "10.20.0.0/24", "dst": "10.20.20.0/24", "dport": "445", "comment": "Backup agents (already covered by R06)"},
+    {"id": "R09", "action": "allow", "proto": "any", "src": "any", "dst": "any", "comment": "Legacy vendor VPN - review and remove"},
+    {"id": "R10", "action": "deny", "proto": "icmp", "src": "any", "dst": "any", "comment": "Block ICMP (never reached: R09 allows everything first)"},
+    {"id": "R11", "action": "deny", "proto": "tcp", "src": "any", "dst": "any", "dport": "23", "enabled": false, "comment": "Telnet block, currently disabled"},
+    {"id": "R12", "action": "deny", "proto": "any", "src": "any", "dst": "any", "comment": "Final deny (logged)"}
+  ]
+}
